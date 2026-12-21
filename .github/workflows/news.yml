@@ -1,0 +1,30 @@
+name: Haixun
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '12,42 * * * *'
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: haixun
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 update.py
+          git config user.name github-actions
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh headlines'
+            git push
+          fi
+          mkdir public
+          cp index.html public/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
